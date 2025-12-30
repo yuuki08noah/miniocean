@@ -14,11 +14,8 @@
     </div>
     
     <div class="status-display">
-      <div class="funds-display">
-        💰 {{ gameStore.funds }}
-      </div>
       <div class="score-display">
-        XP {{ gameStore.score }}
+        SCORE {{ gameStore.score }}
       </div>
     </div>
 
@@ -104,18 +101,12 @@ const gameStore = useGameStore()
   margin: 4px 0;
 }
 
-.funds-display {
-  font-size: 1.0rem;
-  color: #fbbf24; /* Gold color */
-  font-weight: 700;
+.score-display {
+  font-size: 1.1rem;
+  color: #fbbf24;
+  font-weight: 800;
   font-family: 'Inter', monospace;
   text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
-}
-
-.score-display {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.5);
-  font-family: monospace;
 }
 
 .speed-controls {

@@ -34,8 +34,17 @@ function formatTime(seconds: number) {
 }
 
 function handleContinue() {
-    // Just hide the overlay but don't reset anything
+    // Reset Game State to return to Map Selection (Home)
     gameStore.isStageClear = false
+    gameStore.isGameOver = false
+    gameStore.gameStarted = false
+    gameStore.score = 0
+    gameStore.timeElapsed = 0
+    // Reset other runtime state if necessary
+    gameStore.currentLineId = ''
+    gameStore.selectedRouteId = null
+    // Clean up nodes? Usually startNewGame handles this.
+    // Ideally we assume the map component handles the view based on gameStarted.
 }
 </script>
 

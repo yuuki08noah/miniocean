@@ -13,20 +13,20 @@ export const useGameStore = defineStore('game', () => {
     // --- State ---
     const territories = ref<Territory[]>([
         // Korea
-        { id: 'busan', name: 'Busan', coordinates: { lat: 35.1796, lng: 129.0756 }, isOwned: false, connectedRoutes: [], description: '대한민국 최대의 항구 도시, 부산. 해양수산부와 항만 인프라를 지니고 있습니다.', bestScore: 10390 },
-        { id: 'incheon', name: 'Incheon', coordinates: { lat: 37.4563, lng: 126.6178 }, isOwned: false, connectedRoutes: [], description: '대한민국의 관문이자 수도권의 주요 항구 도시입니다.', bestScore: 8200 },
+        { id: 'busan', name: 'Busan', coordinates: { lat: 35.1796, lng: 129.0756 }, isOwned: false, connectedRoutes: [], description: '대한민국 최대의 항구 도시, 부산. 해양수산부와 항만 인프라를 지니고 있습니다.', bestScore: 0 },
+        { id: 'incheon', name: 'Incheon', coordinates: { lat: 37.4563, lng: 126.6178 }, isOwned: false, connectedRoutes: [], description: '대한민국의 관문이자 수도권의 주요 항구 도시입니다.', bestScore: 0 },
         { id: 'wonsan', name: 'Wonsan', coordinates: { lat: 39.1528, lng: 127.4436 }, isOwned: false, connectedRoutes: [], description: '동해안의 주요 항구이자 관광 도시입니다.', bestScore: 0 },
-        { id: 'ulsan', name: 'Ulsan', coordinates: { lat: 35.5384, lng: 129.3114 }, isOwned: false, connectedRoutes: [], description: '대한민국의 최대 공업 도시이자 주요 항구입니다.', bestScore: 9500 },
-        { id: 'pohang', name: 'Pohang', coordinates: { lat: 36.019, lng: 129.3435 }, isOwned: false, connectedRoutes: [], description: '철강 산업의 중심지이자 영일만을 끼고 있는 주요 항구입니다.', bestScore: 7100 },
-        { id: 'changwon', name: 'Changwon', coordinates: { lat: 35.2279, lng: 128.6811 }, isOwned: false, connectedRoutes: [], description: '마산항을 포함한 국가 기반 산업의 거점 도시입니다.', bestScore: 6500 },
-        { id: 'jeju', name: 'Jeju', coordinates: { lat: 33.4996, lng: 126.5312 }, isOwned: false, connectedRoutes: [], description: '대한민국의 가장 큰 섬이자 국제적인 관광지입니다.', bestScore: 12000 },
-        { id: 'mokpo', name: 'Mokpo', coordinates: { lat: 34.8118, lng: 126.3922 }, isOwned: false, connectedRoutes: [], description: '서남권의 주요 항구로 다도해로 향하는 관문입니다.', bestScore: 5800 },
+        { id: 'ulsan', name: 'Ulsan', coordinates: { lat: 35.5384, lng: 129.3114 }, isOwned: false, connectedRoutes: [], description: '대한민국의 최대 공업 도시이자 주요 항구입니다.', bestScore: 0 },
+        { id: 'pohang', name: 'Pohang', coordinates: { lat: 36.019, lng: 129.3435 }, isOwned: false, connectedRoutes: [], description: '철강 산업의 중심지이자 영일만을 끼고 있는 주요 항구입니다.', bestScore: 0 },
+        { id: 'changwon', name: 'Changwon', coordinates: { lat: 35.2279, lng: 128.6811 }, isOwned: false, connectedRoutes: [], description: '마산항을 포함한 국가 기반 산업의 거점 도시입니다.', bestScore: 0 },
+        { id: 'jeju', name: 'Jeju', coordinates: { lat: 33.4996, lng: 126.5312 }, isOwned: false, connectedRoutes: [], description: '대한민국의 가장 큰 섬이자 국제적인 관광지입니다.', bestScore: 0 },
+        { id: 'mokpo', name: 'Mokpo', coordinates: { lat: 34.8118, lng: 126.3922 }, isOwned: false, connectedRoutes: [], description: '서남권의 주요 항구로 다도해로 향하는 관문입니다.', bestScore: 0 },
 
         // Japan
         { id: 'fukuoka', name: 'Fukuoka', coordinates: { lat: 33.5902, lng: 130.4017 }, isOwned: false, connectedRoutes: [] },
         { id: 'kitakyushu', name: 'Kitakyushu', coordinates: { lat: 33.8835, lng: 130.8752 }, isOwned: false, connectedRoutes: [] },
         { id: 'shimonoseki', name: 'Shimonoseki', coordinates: { lat: 33.9504, lng: 130.9379 }, isOwned: false, connectedRoutes: [] },
-        { id: 'hakodate', name: 'Hakodate', coordinates: { lat: 41.7687, lng: 140.7290 }, isOwned: false, connectedRoutes: [] },
+        { id: 'hakodate', name: 'Hakodate', coordinates: { lat: 41.7687, lng: 140.729 }, isOwned: false, connectedRoutes: [] },
         { id: 'osaka', name: 'Osaka', coordinates: { lat: 34.6937, lng: 135.5023 }, isOwned: false, connectedRoutes: [] },
         { id: 'nagoya', name: 'Nagoya', coordinates: { lat: 35.1815, lng: 136.9066 }, isOwned: false, connectedRoutes: [] },
         { id: 'tokyo', name: 'Tokyo', coordinates: { lat: 35.6762, lng: 139.6503 }, isOwned: false, connectedRoutes: [] },
@@ -63,13 +63,13 @@ export const useGameStore = defineStore('game', () => {
     const currentLineId = ref<string>(LINE_COLORS[0].id) // Default to first line
 
     const selectedTerritoryId = ref<string | null>(null)
+    const selectedRouteId = ref<string | null>(null)
     const gameStarted = ref(false)
     const currentCity = ref<Territory | null>(null)  // Keep for backward compat
     const homeBase = ref<Territory | null>(null)  // Always Busan
     const destinationCity = ref<Territory | null>(null)  // Selected destination
     const difficultyLevel = ref(1)
     const timeElapsed = ref(0) // Seconds since start
-    let gameLoopInterval: any = null
 
     // --- Drag & Drop State ---
     const isDragging = ref(false)
@@ -83,17 +83,22 @@ export const useGameStore = defineStore('game', () => {
     const clearedCrisisCount = ref(0)
 
     const isStageClear = ref(false)
+    const shipDeployMode = ref(false) // When true, clicking a route deploys a ship
 
     // --- Time & Rewards ---
     const gameTime = ref(0) // Total days elapsed
-    const score = ref(0)
-    const funds = ref(1000) // Initial funding
+    const score = ref(0) // This will now represent "Resolved Crisis Count"
+    const funds = ref(1000)
+    const maxShips = ref(3)
+    const availableShips = ref(3)
     const notification = ref<{ message: string, type: 'reward' | 'info' | 'alert' } | null>(null)
-    const gameSpeed = ref(1) // 0=Paused, 1=Normal, 2=Fast
+    const gameSpeed = ref(1)
     let gameLoopTimeout: any = null
+    const gameLoopInterval = ref<any>(null)
+    const gameOverNodeId = ref<string | null>(null)
 
-    const currentWeek = computed(() => Math.floor(gameTime.value / 7) + 1)
-    const currentWaitDay = computed(() => gameTime.value % 7) // 0-6
+    const currentWeek = computed(() => Math.floor(timeElapsed.value / 60) + 1)
+    const currentWaitDay = computed(() => Math.floor((timeElapsed.value % 60) / (60 / 7))) // Approx days
 
     const selectedTerritory = computed(() => {
         return territories.value.find(t => t.id === selectedTerritoryId.value)
@@ -117,6 +122,25 @@ export const useGameStore = defineStore('game', () => {
         const busan = territories.value.find((t: Territory) => t.id === 'busan')
         if (!busan) return
 
+        // ===== RESET PREVIOUS GAME STATE =====
+        routes.value = []
+        crisisNodes.value = []
+        fleet.value = []
+        score.value = 0
+        timeElapsed.value = 0
+        gameTime.value = 0
+        selectedRouteId.value = null
+        gameOverNodeId.value = null
+
+        // Reset lines to empty nodeIds
+        lines.value.forEach(line => {
+            line.nodeIds = []
+        })
+        currentLineId.value = LINE_COLORS[0].id
+
+        // Reset ship availability
+        availableShips.value = maxShips.value
+
         homeBase.value = busan
         homeBase.value.isOwned = true
 
@@ -139,216 +163,159 @@ export const useGameStore = defineStore('game', () => {
     }
 
     function startGameLoop() {
-        if (gameLoopTimeout) clearTimeout(gameLoopTimeout)
-        // timeElapsed.value = 0 // Don't reset time on resume? Or do we? Only on fresh start.
-        // If we want to pause/resume, we shouldn't reset timeElapsed inside the loop starter if called from resume.
-        // But here startGame() calls this.
-
-        runGameTick()
+        if (gameLoopInterval.value) clearInterval(gameLoopInterval.value)
+        gameLoopInterval.value = setInterval(updateGame, 1000)
     }
 
-    function runGameTick() {
-        if (isGameOver.value) return
-        if (gameSpeed.value === 0) return // Paused
+    function stopGameLoop() {
+        if (gameLoopInterval.value) {
+            clearInterval(gameLoopInterval.value)
+            gameLoopInterval.value = null
+        }
+    }
 
-        const baseDelay = 3000
-        const delay = baseDelay / gameSpeed.value
-
-        gameLoopTimeout = setTimeout(async () => {
-            if (isGameOver.value || gameSpeed.value === 0) return // Double check before running logic
-
-
-            timeElapsed.value += 1 // Tick every 1s for smoother updates? Or keep 3s logic but adjust rates.
-            // Let's stick to the existing interval flow but maybe normalize delta.
-            // Actually, code below runs every 3000ms (3s) as per interval at bottom.
-            // Note: timeElapsed was incrementing by 3 previously. Let's keep that consistency.
-            const TIME_DELTA = 3
-
-            // --- Time Progress (1 Tick = 1 Day) ---
-            gameTime.value += 1
-            const dayOfWeek = gameTime.value % 7
-
-            // Weekly Reward Check (Every 7 days, so when dayOfWeek becomes 0)
-            if (dayOfWeek === 0) {
-                // Reward Logic - Funding
-                const weeklyFunding = 500 + (difficultyLevel.value * 100)
-                funds.value += weeklyFunding
-                score.value += 100 // Keep score as "Reputation" or "XP" but primary reward is funds
-                console.log(`Weekly Funding! Week ${currentWeek.value - 1}: +$${weeklyFunding}`)
-
-                // Trigger Notification
-                notification.value = {
-                    message: `Week ${currentWeek.value - 1} Report: Funding +$${weeklyFunding} Received`,
-                    type: 'reward'
-                }
-
-                // Clear notification after 4s
-                setTimeout(() => {
-                    if (notification.value?.type === 'reward') notification.value = null
-                }, 4000)
+    async function saveGameRecord() {
+        try {
+            let locationName = 'Unknown'
+            if (gameOverNodeId.value) {
+                const node = crisisNodes.value.find(n => n.id === gameOverNodeId.value)
+                const territory = territories.value.find(t => t.id === gameOverNodeId.value)
+                locationName = node?.description || territory?.name || gameOverNodeId.value
             }
 
-            // 1. Difficulty Scaling (every 15 seconds)
-            // Changed to scale every 2 weeks (14 ticks) instead of 15s to align with time?
-            // Existing logic: timeElapsed % 15. Let's keep it based on real-time feel or switch to weeks.
-            // Let's switch to weeks for consistency? 
-            // "timeElapsed" counts ticks. gameTime counts ticks. They are same.
-            // Let's use existing logic but cleaned up.
-            if (gameTime.value > 0 && gameTime.value % 14 === 0) { // Every 2 weeks
-                difficultyLevel.value += 1
-                console.log('Difficulty increased to:', difficultyLevel.value)
-                notification.value = {
-                    message: `Difficulty Increased to Level ${difficultyLevel.value}!`,
-                    type: 'alert'
+            await $fetch('/api/save-record', {
+                method: 'POST',
+                body: {
+                    score: score.value,
+                    timeElapsed: timeElapsed.value,
+                    difficultyLevel: difficultyLevel.value,
+                    location: locationName,
+                    date: new Date().toISOString()
                 }
-                setTimeout(() => {
-                    if (notification.value?.type === 'alert') notification.value = null
-                }, 4000)
-            }
-
-            // 2. Crisis Lifecycle & Route Blocking
-            let blockingPaths: Coordinates[][] = []
-
-            // Check connected lines first
-            const linesWithCross = new Set<string>()
-            lines.value.forEach(line => {
-                const hasCross = line.nodeIds.some(nid => {
-                    const node = crisisNodes.value.find(n => n.id === nid)
-                    return node?.type === 'cross'
-                })
-                if (hasCross) linesWithCross.add(line.id)
             })
+            console.log('Game record saved successfully')
+            // Refresh scores after saving
+            await fetchBestScores()
+        } catch (e) {
+            console.error('Failed to save game record', e)
+        }
+    }
 
-            // Iterate ALL crisis nodes to manage danger
-            crisisNodes.value.forEach(node => {
-
-
-                if (node.type === 'cross') return
-
-                const isUncontrollable = node.type === 'typhoon' || node.type === 'tsunami'
-
-                if (!isUncontrollable) {
-                    // --- Continuous Danger Logic (Mini Metro Style) ---
-
-                    // 1. Calculate Growth w/ Difficulty
-                    // Base growth + difficulty scaling. 
-                    // e.g. Difficulty 1 -> +3 per tick. Difficulty 10 -> +8 per tick.
-                    const growthRate = 2 + Math.floor(difficultyLevel.value * 1.5)
-
-                    // 2. Calculate Reduction (If connected to powered line)
-                    let reductionRate = 0
-
-                    // Check if this node is part of a powered line
-                    // A node is connected if it's in a line's nodeIds.
-                    // We need to find which line connects this node.
-                    // Actually, we check connected routes.
-                    const connectedRoutes = routes.value.filter(r => r.from === node.id || r.to === node.id)
-                    const isConnectedToPoweredLine = connectedRoutes.some(r => linesWithCross.has(r.lineId))
-
-                    if (isConnectedToPoweredLine) {
-                        // Reduction must outpace growth to be effective
-                        // e.g. 15 fixed + difficulty boost so it scales slightly?
-                        // Or fixed high number to reward connection?
-                        reductionRate = 15 + difficultyLevel.value
-                    }
-
-                    // 3. Apply Change
-                    // Initialize dangerLevel if missing
-                    if (typeof node.dangerLevel === 'undefined') node.dangerLevel = 0
-
-                    const delta = growthRate - reductionRate
-                    node.dangerLevel = Math.min(Math.max(node.dangerLevel + delta, 0), node.maxDanger)
-
-                    // 4. Update Status based on Danger
-                    if (node.dangerLevel >= node.maxDanger) {
-                        console.warn('GAME OVER: Crisis reached max danger!', node.id)
-                        isGameOver.value = true
-                    } else if (node.dangerLevel > 0) {
-                        // It has danger
-                        if (isConnectedToPoweredLine) {
-                            // Connected and reducing (or holding) -> Resolving (Blue)
-                            node.status = 'resolving'
-                        } else {
-                            // Not connected -> Active (Red)
-                            node.status = 'active'
-                        }
+    async function fetchBestScores() {
+        try {
+            const { records } = await $fetch('/api/get-records')
+            if (records && Array.isArray(records)) {
+                territories.value.forEach(city => {
+                    // Filter records for this city
+                    const cityRecords = records.filter((r: any) => r.destinationId === city.id)
+                    if (cityRecords.length > 0) {
+                        // Find max score
+                        const maxScore = Math.max(...cityRecords.map((r: any) => r.score || 0))
+                        city.bestScore = maxScore
                     } else {
-                        // Danger is 0 -> Secured (Green)
-                        node.status = 'secured'
-
-                        // Increment clear count if it was a crisis (not cross/processing)
-                        if (node.category !== 'processing') {
-                            clearedCrisisCount.value++
-                            console.log('Crisis Secured! Total:', clearedCrisisCount.value)
-
-                            // Reward for clearing crisis
-                            const clearReward = 50
-                            funds.value += clearReward
-
-                            // Notify User
-                            notification.value = {
-                                message: `Crisis Secured! +$${clearReward} (${clearedCrisisCount.value}/20)`,
-                                type: 'info' // Using info type, blue color usually
-                            }
-                            setTimeout(() => {
-                                if (notification.value?.message.includes('Secured')) notification.value = null
-                            }, 2000)
-
-
-                            // Check Win Condition (Only trigger once)
-                            if (clearedCrisisCount.value >= 20 && !isStageClear.value) {
-                                isStageClear.value = true
-                                // No longer clearing interval to allow continuous play
-                            }
-                        }
+                        city.bestScore = 0
                     }
+                })
+            }
+        } catch (e) {
+            console.error('Failed to fetch records', e)
+        }
+    }
+
+    function updateGame() {
+        if (isGameOver.value || gameSpeed.value === 0) return
+
+        timeElapsed.value += 1 * (gameSpeed.value || 1)
+
+        // Increase Danger Level
+        crisisNodes.value.forEach(node => {
+            // Skip processing nodes (cross)
+            if (node.type === 'cross' || node.category === 'processing') return
+
+            if (node.status === 'active' || node.status === 'resolving') {
+                // Increase danger based on difficulty and time
+                const increase = 0.5 * (difficultyLevel.value || 1) * (gameSpeed.value || 1)
+                node.dangerLevel = Math.min(node.dangerLevel + increase, 100)
+
+                if (node.dangerLevel >= 100) {
+                    isGameOver.value = true
+                    gameOverNodeId.value = node.id
+                    stopGameLoop()
+                    saveGameRecord()
                 }
+            }
+        })
 
-                // Uncontrollable Crisis Lifecycle (Existing logic)
-                if (isUncontrollable && node.status === 'active') {
-                    if (node.isWarning) {
-                        if (!node.dangerLevel) node.dangerLevel = 0
-                        node.dangerLevel += 5
-                        if (node.dangerLevel > 100) {
-                            node.status = 'secured'
-                        }
-                    }
+        // Spawn new crisis periodically (e.g., every 30 seconds)
+        if (timeElapsed.value % 30 === 0 && !isGameOver.value) {
+            generateCrisis(1, false)
+        }
 
-                    if (node.path) {
-                        blockingPaths.push([node.coordinates, ...node.path])
-                    }
+        // Check Stage Clear Condition
+        if (score.value >= 500 && !isStageClear.value) {
+            isStageClear.value = true
+            isGameOver.value = true // Stop the game loop effectively
+            stopGameLoop()
+
+            // Mark destination territory as owned/cleared
+            if (destinationCity.value) {
+                destinationCity.value.isOwned = true
+                // Also update in territories array for persistence
+                const territory = territories.value.find(t => t.id === destinationCity.value?.id)
+                if (territory) {
+                    territory.isOwned = true
                 }
-            })
+            }
 
-            // 3. Update Route Blocking Status
-            routes.value.forEach(route => {
-                const p1 = getCoordinates(route.from)
-                const p2 = getCoordinates(route.to)
+            // Save Record & Persistence
+            saveGameRecord(true) // Pass success flag
+        }
 
-                let isBlocked = false
-                for (const path of blockingPaths) {
+        // Reactivate Stabilized Nodes (Recurring Crisis)
+        // Only reactivate if they are NOT currently stabilized (waiting for transport)
+        // Actually, 'stabilized' means "safe for now, waiting to be delivered".
+        // Once delivered, they become 'secured' (or 'idle').
+        // Then 'idle' nodes can become 'active' again.
+
+        crisisNodes.value.forEach(node => {
+            // If it's 'idle' (fully resolved), it can recur
+            if (node.status === 'idle' && node.category === 'controllable') {
+                // 1% chance per tick (approx every 100s)
+                if (Math.random() < 0.01) {
+                    node.status = 'active'
+                    node.dangerLevel = 10
+                    node.description = 'Recurring crisis!'
+                }
+            }
+            // 'stabilized' nodes do NOT recur, they are waiting for delivery.
+        })
+
+        // Update Route Blocking Status (Typhoons/Tsunamis)
+        const activeDisasters = crisisNodes.value.filter(n => (n.type === 'typhoon' || n.type === 'tsunami') && n.status === 'active')
+
+        routes.value.forEach(route => {
+            const p1 = getCoordinates(route.from)
+            const p2 = getCoordinates(route.to)
+            let isBlocked = false
+
+            for (const disaster of activeDisasters) {
+                if (disaster.path) {
+                    const path = [disaster.coordinates, ...disaster.path]
                     for (let i = 0; i < path.length - 1; i++) {
                         if (doSegmentsIntersect(p1, p2, path[i], path[i + 1])) {
                             isBlocked = true
                             break
                         }
                     }
-                    if (isBlocked) break
                 }
-                ; (route as any).isBlocked = isBlocked
-            })
-
-            // 4. Spawning Logic
-            // Spawn new nodes occasionally to fill map
-            const spawnChance = 0.25 * (1 + (difficultyLevel.value - 1) * 0.1)
-            // Limit max nodes to prevent total chaos?
-            if (Math.random() < spawnChance && crisisNodes.value.length < 20) {
-                await generateCrisis(1, false) // Spawn 1 node, NO CROSS
+                if (isBlocked) break
             }
-            // Schedule next tick
-            runGameTick()
-        }, delay)
+            (route as any).isBlocked = isBlocked
+        })
     }
+
+    // Legacy function kept to avoid breaking if called elsewhere, but effectively replaced
+    function runGameTick() { }
 
     function setGameSpeed(speed: number) {
         const wasPaused = gameSpeed.value === 0
@@ -381,7 +348,7 @@ export const useGameStore = defineStore('game', () => {
                 lng: n.coordinates.lng
             }))
 
-            const response = await $fetch('/api/generate-crisis', {
+            const response: any = await $fetch('/api/generate-crisis', {
                 method: 'POST',
                 body: {
                     city: currentCity.value,
@@ -406,29 +373,62 @@ export const useGameStore = defineStore('game', () => {
 
     // --- Drag Actions ---
 
+    function insertNodeIntoRoute(routeId: string, nodeId: string) {
+        console.log('insertNodeIntoRoute action called:', routeId, nodeId)
+        const route = routes.value.find(r => r.id === routeId)
+        if (!route) {
+            console.warn('Route not found:', routeId)
+            return
+        }
+
+        // Allow inserting nodes even if they are on the line (loop closure support)
+
+        const node = crisisNodes.value.find(n => n.id === nodeId) || territories.value.find(t => t.id === nodeId)
+        if (!node) {
+            console.warn('Node not found:', nodeId)
+            return
+        }
+
+        // Split the route at the node's position
+        // IMPORTANT: Pass the nodeId as the existingNodeId to link it properly
+        splitRoute(routeId, node.coordinates, nodeId)
+
+        selectedRouteId.value = null // Deselect after split
+        console.log('Inserted node into route:', nodeId)
+    }
+
     function startDrag(id: string) {
-        // Validate source:
-        // 1. Can always start from HomeBase (Busan)
-        // 2. Can start from any node that is ALREADY part of the current line (to extend it)
-        // 3. Can start from any Secured node (safe haven)
+        // Guard: If a route is selected, we are in insertion mode, do not start drag
+        if (selectedRouteId.value) return
 
-        const isHomeBase = homeBase.value?.id === id
-        const isBase = territories.value.some(t => t.id === id && t.isOwned)
-        const node = crisisNodes.value.find(n => n.id === id)
-        // Allow both 'secured' and 'resolving' nodes as drag sources
-        const isConnected = node?.status === 'secured' || node?.status === 'resolving'
-
-        // Check if node is part of the currently selected line
+        // Mini Metro Restriction: Can only extend from ENDPOINTS
         const currentLine = lines.value.find(l => l.id === currentLineId.value)
-        const isOnLine = currentLine?.nodeIds.includes(id)
+        if (!currentLine) return
 
-        if (isHomeBase || isBase || isConnected || isOnLine) {
+        // Busan is always a valid start
+        const isHomeBase = homeBase.value?.id === id
+
+        // Check if id is an endpoint of the current line
+        const lineRoutes = routes.value.filter(r => r.lineId === currentLineId.value)
+        const nodeOccurrences = lineRoutes.reduce((acc, r) => {
+            acc[r.from] = (acc[r.from] || 0) + 1
+            acc[r.to] = (acc[r.to] || 0) + 1
+            return acc
+        }, {} as Record<string, number>)
+
+        const isEndpoint = currentLine.nodeIds.length === 0 ?
+            territories.value.some(t => t.id === id && t.isOwned) :
+            (nodeOccurrences[id] === 1 || (currentLine.nodeIds.length === 1 && currentLine.nodeIds[0] === id))
+
+        if (isEndpoint || isHomeBase) {
             isDragging.value = true
             dragStartId.value = id
             dragCurrentPosition.value = getCoordinates(id)
-            console.log('Drag started from:', id)
+            console.log('Drag started from endpoint:', id)
         } else {
-            console.warn('Cannot start drag from this node. It must be connected to the line first.')
+            console.warn('Mini Metro Restriction: Can only extend from line endpoints.')
+            connectionError.value = 'Can only extend from line ends'
+            setTimeout(() => connectionError.value = null, 2000)
         }
     }
 
@@ -436,16 +436,22 @@ export const useGameStore = defineStore('game', () => {
         if (!isDragging.value) return
         dragCurrentPosition.value = position
 
-        // Threshold for "touching" a node (approx 5.5km)
-        const TOUCH_THRESHOLD = 0.05
+        // Threshold for "touching" a node (approx 11km)
+        const TOUCH_THRESHOLD = 0.1
 
         // Check for collisions with other nodes
         let foundHover = null
 
         // Check base city
-        if (currentCity.value) {
-            const d = getDist(position, currentCity.value.coordinates)
-            if (d < TOUCH_THRESHOLD) foundHover = currentCity.value.id
+        if (homeBase.value) {
+            const d = getDist(position, homeBase.value.coordinates)
+            if (d < TOUCH_THRESHOLD) foundHover = homeBase.value.id
+        }
+
+        // Check destination city
+        if (!foundHover && destinationCity.value) {
+            const d = getDist(position, destinationCity.value.coordinates)
+            if (d < TOUCH_THRESHOLD) foundHover = destinationCity.value.id
         }
 
         // Check crisis nodes
@@ -459,12 +465,21 @@ export const useGameStore = defineStore('game', () => {
             }
         }
 
-        // If we found a new hover target during drag, trigger connection logic
-        if (foundHover && foundHover !== hoverTargetId.value) {
-            setHoverTarget(foundHover)
-        } else if (!foundHover && hoverTargetId.value) {
-            setHoverTarget(null)
+        // Check territories (if any others are visible/relevant)
+        if (!foundHover) {
+            for (const t of territories.value) {
+                if (t.isOwned) { // Only owned territories? Or all?
+                    const d = getDist(position, t.coordinates)
+                    if (d < TOUCH_THRESHOLD) {
+                        foundHover = t.id
+                        break
+                    }
+                }
+            }
         }
+
+        // Use setHoverTarget to trigger connection logic
+        setHoverTarget(foundHover)
     }
 
     function setHoverTarget(id: string | null) {
@@ -481,16 +496,28 @@ export const useGameStore = defineStore('game', () => {
 
             if (existingRoute) {
                 // Remove connection (toggle off)
-                routes.value = routes.value.filter(r => r.id !== existingRoute.id)
-                console.log('Disconnected:', dragStartId.value, '<->', id)
+                // Only allow toggle off if we are backtracking to the IMMEDIATE previous node?
+                // Or just allow it.
+                // But if we are dragging A->B and B is already connected to A, we might just want to "snap" to B without toggling?
+                // Mini Metro: If you drag to an existing connection, it doesn't delete it unless you drag *back* along the line.
+                // Here, dragging A->B when A-B exists deletes it.
+                // This is annoying if you just want to branch from B but started at A?
+                // No, if you start at A, you are dragging *from* A.
+                // If you drag to B, and A-B exists, you are effectively saying "I want to modify A-B".
+                // But usually you start drag at B if you want to branch from B.
 
-                // Update line's nodeIds
-                const currentLine = lines.value.find(l => l.id === currentLineId.value)
-                if (currentLine) {
-                    currentLine.nodeIds = currentLine.nodeIds.filter(nid => nid !== id)
-                }
+                // If I drag A->B and A-B exists, maybe I just want to move to B to continue dragging B->C?
+                // In that case, I shouldn't delete A-B.
+                // I should just update dragStartId to B.
 
-                // If we disconnected, the "drag point" moves back to that node
+                // Let's change behavior: Don't delete existing route on simple overlap.
+                // Only delete if we explicitly want to? How?
+                // Maybe we don't support deletion via drag for now, only extension.
+                // Deletion is usually done by dragging the node *off* or right-clicking (not implemented).
+                // Or dragging "backwards" which is hard to detect without history.
+
+                // For now, let's PREVENT deletion on overlap, and just "move" the drag head.
+                console.log('Existing route found, moving drag head to:', id)
                 dragStartId.value = id
             } else {
                 // Create new connection
@@ -515,10 +542,8 @@ export const useGameStore = defineStore('game', () => {
                 if (targetNode) {
                     splitRoute(draggingRouteId.value, targetNode.coordinates, hoverTargetId.value)
                 }
-            } else if (dragCurrentPosition.value) {
-                // Dropped on empty space -> Create Waypoint
-                splitRoute(draggingRouteId.value, dragCurrentPosition.value)
             }
+            // Explicitly do nothing if no hoverTargetId
         }
 
         console.log('endDrag called')
@@ -594,9 +619,29 @@ export const useGameStore = defineStore('game', () => {
             assignedShip: null
         }
 
+        // 2.5. Preserve route for ships that are currently moving on it
+        const shipsOnRoute = fleet.value.filter(s => s.assignedRoute === routeId && s.status === 'moving')
+        if (shipsOnRoute.length > 0) {
+            // Get coordinates for rendering the legacy path
+            const fromCoords = getCoordinates(originalRoute.from)
+            const toCoords = getCoordinates(originalRoute.to)
+
+            shipsOnRoute.forEach(ship => {
+                ship.legacyRoute = {
+                    id: originalRoute.id,
+                    from: originalRoute.from,
+                    to: originalRoute.to,
+                    lineId: originalRoute.lineId,
+                    path: fromCoords && toCoords ? [fromCoords, toCoords] : []
+                }
+                console.log('Ship', ship.id, 'preserved legacy route:', originalRoute.id)
+            })
+        }
+
         // 3. Replace Original Route
-        // Remove original
-        routes.value.splice(routeIndex, 1)
+        // Remove original robustly
+        routes.value = routes.value.filter(r => r.id !== routeId)
+
         // Add new ones
         routes.value.push(routeA)
         routes.value.push(routeB)
@@ -604,22 +649,50 @@ export const useGameStore = defineStore('game', () => {
         // 4. Update Line's Node Sequence (Insert Target)
         const line = lines.value.find(l => l.id === originalRoute.lineId)
         if (line) {
-            if (!line.nodeIds.includes(targetId)) {
+            const fromIndex = line.nodeIds.indexOf(originalRoute.from)
+            const toIndex = line.nodeIds.indexOf(originalRoute.to)
+
+            if (fromIndex !== -1 && toIndex !== -1) {
+                // Insert between from and to
+                // If adjacent, insert between
+                if (Math.abs(fromIndex - toIndex) === 1) {
+                    const insertIndex = Math.max(fromIndex, toIndex)
+                    line.nodeIds.splice(insertIndex, 0, targetId)
+                } else {
+                    // If not adjacent (e.g. loop closure), just push? Or try to find where it fits.
+                    // For now, push is safer than breaking the array if logic is complex.
+                    // But let's try to be smart.
+                    // If it's a loop end A->B where A is last and B is first.
+                    // fromIndex = len-1, toIndex = 0.
+                    // We want A -> New -> B.
+                    // So append New to end? No, insert at end.
+                    if ((fromIndex === line.nodeIds.length - 1 && toIndex === 0) ||
+                        (toIndex === line.nodeIds.length - 1 && fromIndex === 0)) {
+                        line.nodeIds.push(targetId)
+                    } else {
+                        // Fallback
+                        line.nodeIds.push(targetId)
+                    }
+                }
+            } else {
                 line.nodeIds.push(targetId)
             }
         }
 
-        // If connecting to an existing crisis node, trigger logic?
+        // If connecting to an existing crisis node, just mark connection
+        // Do NOT change status - let ship movement handle status changes
         if (existingNodeId) {
             const existingNode = crisisNodes.value.find(n => n.id === existingNodeId)
             if (existingNode) {
                 existingNode.connectedTo = originalRoute.from
-                if (existingNode.status === 'active') existingNode.status = 'resolving'
+                // Status remains unchanged - will be updated by ship when it arrives
             }
         }
 
-        console.log('Route split via:', targetId)
+        console.log('Route split via:', targetId, 'Orig Removed:', originalRoute.id)
     }
+
+
 
 
     // Connect Source (Base or Secured Node) -> Target (Crisis Node)
@@ -713,6 +786,19 @@ export const useGameStore = defineStore('game', () => {
         // Update line's nodeIds
         const currentLine = lines.value.find(l => l.id === currentLineId.value)
         if (currentLine) {
+            // If fromId is already in the line, we are branching or extending.
+            // If toId is new, we append it?
+            // Mini Metro logic: You can drag from any point on the line to a new point.
+            // This creates a new segment.
+            // If A-B-C exists, and we drag B -> D.
+            // It becomes A-B-D-C? Or A-B-C and B-D (branch)?
+            // Our ship logic handles branches (random choice at intersection).
+            // So we just need to ensure both nodes are in the set.
+            // The order in nodeIds matters for drawing the line?
+            // No, GameRoutes draws based on `routes` array.
+            // `nodeIds` in Line is mainly for checking "is this node on this line".
+            // So just pushing is fine for set membership.
+
             if (!currentLine.nodeIds.includes(fromId)) {
                 currentLine.nodeIds.push(fromId)
             }
@@ -723,112 +809,179 @@ export const useGameStore = defineStore('game', () => {
 
         // Update Target Node Status (Only if CrisisNode)
         if (toNode) {
-            toNode.status = 'resolving'
+            // toNode.status = 'resolving' // Don't set resolving immediately, wait for ship
             toNode.connectedTo = fromId
         }
 
-        // Spawn Ship to Resolve
-        dispatchShip(newRoute, toNode || destinationCity.value!)
+        // Trigger Ship Dispatch from pool
+        checkAndDispatchShips(currentLineId.value)
     }
 
-    function dispatchShip(route: Route, targetNode: CrisisNode | Territory) {
-        // Simple ship dispatch logic
-        const shipId = `ship-${Date.now()}`
+    function checkAndDispatchShips(lineId: string) {
+        if (availableShips.value <= 0) return
 
-        // Stats based on difficulty/upgrades (MVP: slightly random)
-        const baseSpeed = 5 + (difficultyLevel.value * 0.5)
-        const baseSize = 10 + (difficultyLevel.value * 2)
+        const line = lines.value.find(l => l.id === lineId)
+        if (!line || line.nodeIds.length < 2) return
+
+        // Check if line already has a ship
+        const hasShip = fleet.value.some((s: any) => s.assignedLineId === lineId)
+        if (hasShip) return
+
+        // Dispatch a ship if this line has unhandled crises and we have ships
+        dispatchShipToLine(line)
+    }
+
+    function dispatchShipToLine(line: Line) {
+        if (availableShips.value <= 0) return
+
+        availableShips.value -= 1
+        const shipId = `ship-${Date.now()}`
+        const firstNodeId = line.nodeIds[0]
 
         const newShip: Ship = {
             id: shipId,
-            name: 'Patrol ' + (fleet.value.length + 1),
+            name: `Patrol-${shipId.slice(-4)}`,
             tier: 1,
-            size: baseSize,
-            speed: baseSpeed,
+            size: 20,
+            speed: 10,
             durability: 100,
             currentDurability: 100,
-            position: { ...getCoordinates(route.from) },
-            assignedRoute: route.id,
-            status: 'moving'
+            position: { ...getCoordinates(firstNodeId) },
+            assignedRoute: null, // assigned to line instead
+            status: 'idle_base'
         }
+
+            ; (newShip as any).assignedLineId = line.id
         fleet.value.push(newShip)
-        route.assignedShip = shipId
 
-        // travel time based on distance and speed
-        const travelTime = (route.distance / baseSpeed) * 1000 // ms
-
-        // Check if line has a cross node (Cross Node Rule)
-        const line = lines.value.find(l => l.id === route.lineId)
-        const hasCrossNode = line?.nodeIds.some(nid => {
-            const n = crisisNodes.value.find(c => c.id === nid)
-            return n?.type === 'cross'
-        })
-
-        if (!hasCrossNode) {
-            console.warn('Line is not powered! Connect to a Cross Node to resolve crises.')
-            // Maybe return early? Or send ship but it fails? 
-            // PRD says "Must reach cross node". Let's say ship moves but doesn't resolve.
-        }
-
-        setTimeout(() => {
-            // Ship Arrived
-            newShip.status = 'idle'
-            console.log('Ship arrived at:', targetNode.id)
-
-            // Variable Resolve Time based on Crisis Type
-            let resolveTime = 2000 // Default 2s
-
-            // Cast to check for type safely or check "in" operator
-            if ('type' in targetNode) {
-                switch (targetNode.type) {
-                    case 'pirate': resolveTime = 3000; break; // User feedback: Pirates are quick to repel
-                    case 'oil_spill': resolveTime = 8000; break; // User feedback: Oil spills take a long time to clean
-                    case 'illegal_fishing': resolveTime = 5000; break;
-                    case 'ghost_net': resolveTime = 4000; break;
-                    case 'signal': resolveTime = 2000; break;
-                    case 'typhoon': resolveTime = 1000; break; // Instant pass but dangerous
-                    case 'tsunami': resolveTime = 1000; break;
-                    case 'cross': resolveTime = 500; break; // Quick processing
-                    default: resolveTime = 2000;
-                }
-            }
-
-            // Start the return loop after the resolve time
-            setTimeout(() => {
-                startReturnTrip(newShip, route, travelTime, resolveTime)
-            }, resolveTime)
-
-        }, Math.max(1000, travelTime))
+        // Start the infinite loop
+        startLineCycle(newShip, line)
     }
 
-    function startReturnTrip(ship: Ship, route: Route, travelTime: number, waitTime: number) {
-        // 1. Set status to returning
-        ship.status = 'returning'
+    function startLineCycle(ship: Ship, line: Line) {
+        let currentId = line.nodeIds[0]
+        let previousId: string | null = null
 
-        // 2. Wait for travel time (simulated return trip)
-        setTimeout(() => {
-            // Arrived back at source
-            ship.status = 'idle_base'
+        const moveNext = () => {
+            if (isGameOver.value || gameSpeed.value === 0) {
+                if (!isGameOver.value) setTimeout(moveNext, 1000)
+                return
+            }
 
-            // 3. Wait at base (short rest) then go again
+            // Find connected routes on this line
+            const connectedRoutes = routes.value.filter(r =>
+                r.lineId === line.id && (r.from === currentId || r.to === currentId)
+            )
+
+            // Filter out the one we just came from (unless it's the only one)
+            let candidates = connectedRoutes.filter(r => {
+                const otherNode = r.from === currentId ? r.to : r.from
+                return otherNode !== previousId
+            })
+
+            if (candidates.length === 0 && connectedRoutes.length > 0) {
+                // Dead end, turn back
+                candidates = connectedRoutes
+            }
+
+            if (candidates.length === 0) {
+                // No routes? Stuck.
+                setTimeout(moveNext, 2000)
+                return
+            }
+
+            // Pick one (random if multiple to cover branches)
+            const route = candidates[Math.floor(Math.random() * candidates.length)]
+            const nextId = route.from === currentId ? route.to : route.from
+
+            // Determine heading
+            const isForward = route.from === currentId
+            ship.heading = isForward ? 'forward' : 'backward'
+
+            const fromCoords = getCoordinates(currentId)
+            const toCoords = getCoordinates(nextId)
+            const dist = getDist(fromCoords, toCoords) * 111
+            const travelTime = (dist / (ship.speed * (gameSpeed.value || 1))) * 1000
+
+            ship.status = 'moving'
+            ship.assignedRoute = route.id
+
             setTimeout(() => {
-                ship.status = 'moving'
+                ship.status = 'idle'
+                ship.position = { ...toCoords }
 
-                // 4. Start trip to target again
-                setTimeout(() => {
-                    ship.status = 'idle' // Arrived at target
+                // Clear legacy route if ship finished its old path
+                if (ship.legacyRoute) {
+                    // Check if ship has reached the end of legacy route
+                    if (ship.legacyRoute.to === nextId || ship.legacyRoute.from === currentId) {
+                        console.log('Ship', ship.id, 'completed legacy route, clearing')
+                        ship.legacyRoute = null
+                    }
+                }
 
-                    // 5. Wait at target (Variable Stop Time)
-                    setTimeout(() => {
-                        // Recursively call for next loop
-                        startReturnTrip(ship, route, travelTime, waitTime)
-                    }, waitTime)
+                // Update state
+                previousId = currentId
+                currentId = nextId
 
-                }, travelTime) // Time to reach target
+                // Pickup/Deliver Logic
+                const node = crisisNodes.value.find(n => n.id === currentId)
+                // Check if current node is a city (any city in territories)
+                const isCity = territories.value.some(t => t.id === currentId)
 
-            }, 1000) // 1s wait at base
+                if (node && node.type !== 'cross' && node.dangerLevel > 0) {
+                    // Calculate reduction amount based on ship size/tier
+                    const reductionPower = ship.size || 20
+                    const amount = Math.min(node.dangerLevel, reductionPower)
 
-        }, travelTime) // Time to return to base
+                    node.dangerLevel -= amount
+                    node.status = 'resolving'
+
+                        // Update cargo
+                        ; (ship as any).cargo = ((ship as any).cargo || 0) + amount
+
+                    // Score increases by the amount of danger reduced
+                    score.value += Math.floor(amount)
+
+                    if (node.dangerLevel <= 0) {
+                        node.status = 'stabilized' // Paused state
+                        node.dangerLevel = 0
+                    }
+                    console.log('Picked up crisis from:', currentId, 'Cargo:', (ship as any).cargo)
+                }
+
+                // Check if current node is a processing node (City or Cross)
+                // Any city counts as a processing node for delivery
+                // Also check if it's the Home Base explicitly if not in territories list (though it should be)
+                const isHomeBase = homeBase.value && homeBase.value.id === currentId
+
+                if (isCity || isHomeBase || (node && node.type === 'cross')) {
+                    if ((ship as any).cargo > 0) {
+                        const resolvedByCargo = Math.ceil((ship as any).cargo / 5)
+                        score.value += resolvedByCargo
+                            ; (ship as any).cargo = 0
+                        console.log('Delivered crisis! Score:', score.value)
+
+                        // Find all stabilized nodes on this line
+                        const line = lines.value.find(l => l.id === ship.assignedLineId)
+                        if (line) {
+                            line.nodeIds.forEach(nid => {
+                                const n = crisisNodes.value.find(cn => cn.id === nid)
+                                // Clear stabilized nodes. 
+                                if (n && n.status === 'stabilized') {
+                                    n.status = 'idle' // Fully resolved, ready for recurrence
+                                    n.dangerLevel = 0
+                                }
+                            })
+                        }
+                    }
+                }
+
+                // Wait at node based on game speed
+                setTimeout(moveNext, 1500 / (gameSpeed.value || 1))
+            }, travelTime)
+        }
+
+        moveNext()
     }
 
     // Helper
@@ -849,6 +1002,63 @@ export const useGameStore = defineStore('game', () => {
         const p1 = getCoordinates(id1)
         const p2 = getCoordinates(id2)
         return getDist(p1, p2) * 111 // Approx km
+    }
+
+    function toggleShipDeployMode() {
+        if (availableShips.value <= 0) {
+            notification.value = { message: '사용 가능한 배가 없습니다', type: 'alert' }
+            return
+        }
+        shipDeployMode.value = !shipDeployMode.value
+        if (shipDeployMode.value) {
+            selectedRouteId.value = null // Clear route selection when entering deploy mode
+        }
+    }
+
+    function deployShipToLine(lineId: string) {
+        if (availableShips.value <= 0) {
+            notification.value = { message: '사용 가능한 배가 없습니다', type: 'alert' }
+            return false
+        }
+
+        const line = lines.value.find(l => l.id === lineId)
+        if (!line || line.nodeIds.length < 2) {
+            notification.value = { message: '노선에 최소 2개 노드가 필요합니다', type: 'alert' }
+            return false
+        }
+
+        // Create a new ship
+        const shipId = `ship-${Date.now()}`
+        const startNodeId = line.nodeIds[0]
+        const startCoords = getCoordinates(startNodeId)
+
+        const newShip: Ship = {
+            id: shipId,
+            name: `선박 ${fleet.value.length + 1}`,
+            tier: 1,
+            size: 20,
+            speed: 50,
+            durability: 100,
+            currentDurability: 100,
+            position: { ...startCoords },
+            assignedRoute: null,
+            heading: 'forward',
+            status: 'idle'
+        }
+
+        fleet.value.push(newShip)
+        availableShips.value--
+        shipDeployMode.value = false
+
+            // Link ship to line
+            ; (newShip as any).assignedLineId = lineId
+
+        // Start the ship cycling on this line
+        startLineCycle(newShip, line)
+
+        notification.value = { message: `${newShip.name} 배치 완료!`, type: 'info' }
+        console.log('Ship deployed:', shipId, 'to line:', lineId)
+        return true
     }
 
     function enterCrisisMode(territoryId: string) {
@@ -890,6 +1100,7 @@ export const useGameStore = defineStore('game', () => {
         lines,
         currentLineId,
         selectedTerritoryId,
+        selectedRouteId,
         gameStarted,
         currentCity,
         homeBase,
@@ -912,17 +1123,26 @@ export const useGameStore = defineStore('game', () => {
         selectLine,
         getLineColor,
         isGameOver,
+        gameOverNodeId,
         draggingRouteId,
         startRouteDrag,
         connectionError,
         isStageClear,
         clearedCrisisCount,
+        maxShips,
+        availableShips,
+        fetchBestScores,
+        insertNodeIntoRoute,
+        splitRoute,
+        shipDeployMode,
+        toggleShipDeployMode,
+        deployShipToLine,
 
         timeElapsed,
         gameTime,
         currentWeek,
         score,
-        funds, // Added funds to the returned state
+        funds,
         notification,
         gameSpeed,
         setGameSpeed,

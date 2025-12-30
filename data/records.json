@@ -1,0 +1,156 @@
+[
+  {
+    "score": 19,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "cross emergency",
+    "date": "2025-12-30T21:16:34.348Z"
+  },
+  {
+    "score": 23,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "cross emergency",
+    "date": "2025-12-30T21:20:45.834Z"
+  },
+  {
+    "score": 116,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "cross emergency",
+    "date": "2025-12-30T21:24:11.572Z"
+  },
+  {
+    "score": 48,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "cross emergency",
+    "date": "2025-12-30T21:30:31.075Z"
+  },
+  {
+    "score": 48,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "ghost net emergency",
+    "date": "2025-12-30T21:30:31.077Z"
+  },
+  {
+    "score": 116,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "cross emergency",
+    "date": "2025-12-30T21:32:15.566Z"
+  },
+  {
+    "score": 222,
+    "timeElapsed": 260,
+    "difficultyLevel": 1,
+    "location": "ghost net emergency",
+    "date": "2025-12-30T21:45:54.660Z"
+  },
+  {
+    "score": 298,
+    "timeElapsed": 320,
+    "difficultyLevel": 1,
+    "location": "ghost net emergency",
+    "date": "2025-12-30T21:54:23.043Z"
+  },
+  {
+    "score": 291,
+    "timeElapsed": 290,
+    "difficultyLevel": 1,
+    "location": "illegal fishing emergency",
+    "date": "2025-12-30T22:01:47.960Z"
+  },
+  {
+    "score": 158,
+    "timeElapsed": 230,
+    "difficultyLevel": 1,
+    "location": "pirate emergency",
+    "date": "2025-12-30T22:14:33.004Z"
+  },
+  {
+    "score": 0,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "illegal fishing emergency",
+    "date": "2025-12-30T22:32:41.890Z"
+  },
+  {
+    "score": 0,
+    "timeElapsed": 200,
+    "difficultyLevel": 1,
+    "location": "pirate emergency",
+    "date": "2025-12-30T22:32:41.891Z"
+  },
+  {
+    "score": 35,
+    "timeElapsed": 230,
+    "difficultyLevel": 1,
+    "location": "pirate emergency",
+    "date": "2025-12-30T22:38:44.378Z"
+  },
+  {
+    "score": 170,
+    "timeElapsed": 290,
+    "difficultyLevel": 1,
+    "location": "illegal fishing emergency",
+    "date": "2025-12-30T22:58:44.222Z"
+  },
+  {
+    "score": 106,
+    "timeElapsed": 121,
+    "difficultyLevel": 1,
+    "location": "Unknown",
+    "date": "2025-12-30T23:01:07.199Z"
+  },
+  {
+    "score": 108,
+    "timeElapsed": 195,
+    "difficultyLevel": 1,
+    "location": "Unknown",
+    "date": "2025-12-30T23:05:12.774Z"
+  },
+  {
+    "score": 19,
+    "timeElapsed": 35,
+    "difficultyLevel": 1,
+    "location": "signal emergency",
+    "date": "2025-12-30T23:06:09.735Z"
+  },
+  {
+    "score": 524,
+    "timeElapsed": 315,
+    "difficultyLevel": 1,
+    "location": "Unknown",
+    "date": "2025-12-30T23:13:03.433Z"
+  },
+  {
+    "score": 512,
+    "timeElapsed": 379,
+    "difficultyLevel": 1,
+    "location": "Unknown",
+    "date": "2025-12-30T23:25:10.509Z"
+  },
+  {
+    "score": 0,
+    "timeElapsed": 41,
+    "difficultyLevel": 1,
+    "location": "ghost net emergency",
+    "date": "2025-12-30T23:27:58.066Z"
+  },
+  {
+    "score": 227,
+    "timeElapsed": 261,
+    "difficultyLevel": 1,
+    "location": "signal emergency",
+    "date": "2025-12-30T23:33:31.481Z"
+  },
+  {
+    "score": 403,
+    "timeElapsed": 381,
+    "difficultyLevel": 1,
+    "location": "oil spill emergency",
+    "date": "2025-12-30T23:49:57.975Z"
+  }
+]

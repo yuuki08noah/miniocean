@@ -4,6 +4,7 @@
     class="html-marker"
     :style="markerStyle"
     @mousedown.stop.prevent="handleMouseDown"
+    @click.stop="handleClick"
     @mouseenter="handleMouseEnter"
     @mouseleave="handleMouseLeave"
   >
@@ -95,47 +96,38 @@
         <path d="M4,14 Q8,10 12,14 Q16,18 20,14" fill="none" stroke="#fff" stroke-width="2"/>
       </g>
       
-      <!-- City Pentagon (Ulsan etc) -->
-      <polygon 
-        v-else-if="type === 'city-pentagon'"
-        points="12,2 22,9 18,21 6,21 2,9"
-        :fill="fillColor"
-        :stroke="strokeColor"
-        :stroke-width="strokeWeight"
-      />
-
-      <!-- City Shield (Selected/Busan) -->
-      <path
-        v-else-if="type === 'city-shield'"
-        d="M12,2 L20,6 V14 Q12,22 4,14 V6 Z"
-        :fill="fillColor"
-        :stroke="strokeColor"
-        :stroke-width="strokeWeight"
-      />
-
-      <!-- City Boat (Base Camp) -->
-      <path
-        v-else-if="type === 'city-boat'"
-        d="M12,22 C12,22 22,14 22,8 C22,3 17,3 12,8 C7,3 2,3 2,8 C2,14 12,22 12,22 Z"
-        :fill="fillColor"
-        :stroke="strokeColor"
-        :stroke-width="strokeWeight"
-      />
-
-      <!-- City Square (Geoje) -->
-      <rect
-        v-else-if="type === 'city-square'"
-        x="4" y="4" width="16" height="16"
-        :fill="fillColor"
-        :stroke="strokeColor"
-        :stroke-width="strokeWeight"
-      />
+      <!-- Simplified Double-Circle City Marker -->
+      <g v-else-if="type.startsWith('city')">
+        <!-- Outer Glow/Ring -->
+        <circle cx="12" cy="12" r="9" fill="none" :stroke="strokeColor" stroke-width="1.5" opacity="0.4" />
+        <!-- Inner Solid Core -->
+        <circle cx="12" cy="12" r="5" :fill="fillColor" :stroke="strokeColor" stroke-width="1" />
+      </g>
 
       <!-- Processing / Cross (Lines) -->
       <g v-else-if="type === 'cross'">
          <line x1="12" y1="4" x2="12" y2="20" :stroke="strokeColor" stroke-width="3"/>
          <line x1="4" y1="12" x2="20" y2="12" :stroke="strokeColor" stroke-width="3"/>
       </g>
+
+      <!-- Stabilized/Resolving (Orange Dot) -->
+      <circle 
+        v-else-if="status === 'stabilized' || status === 'resolving'"
+        cx="12" cy="12" r="8" 
+        :fill="fillColor" 
+        :stroke="strokeColor" 
+        :stroke-width="2"
+      />
+
+      <!-- Idle (Small Dot) -->
+      <circle 
+        v-else-if="status === 'idle'"
+        cx="12" cy="12" r="8" 
+        :fill="fillColor" 
+        :stroke="strokeColor" 
+        :stroke-width="1"
+        opacity="0.6"
+      />
 
       <!-- Fallback (Circle) -->
       <circle 
@@ -148,7 +140,7 @@
       
       <!-- Label (Optional, for danger/icon) -->
       <text 
-        v-if="label && type !== 'base'"
+        v-if="label && type !== 'base' && !type.startsWith('city')"
         x="50%" 
         y="50%" 
         dominant-baseline="middle" 
@@ -163,7 +155,7 @@
     </svg>
     
     <!-- External Label for City Selection -->
-    <div v-if="showLabelAlways && label" class="marker-label">
+    <div v-if="showLabelAlways && label" class="marker-label" :class="{ 'is-selected': status === 'active' }">
         {{ label }}
     </div>
   </div>
@@ -204,7 +196,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['drag-start', 'hover', 'hover-end'])
+const emit = defineEmits(['drag-start', 'hover', 'hover-end', 'click'])
 
 // Injected map promise from GMapMap or GameMap
 const mapPromise = inject<Promise<google.maps.Map>>('mapPromise')
@@ -214,24 +206,31 @@ const overlay = ref<google.maps.OverlayView | null>(null)
 const positionPixels = ref<{ x: number, y: number } | null>(null)
 
 // --- Visual Config ---
-const size = 40 // Keep original size
+const size = 40 // Increased for visibility from 24/32
 // const center = size / 2
 
 const fillColor = computed(() => {
-  if (props.type === 'base') return '#FFFFFF' // Base always white
-  
-  if (props.status === 'secured') return '#32D74B' // Green
-  if (props.status === 'resolving') return '#00BFFF' // Blue
-  if (props.status === 'warning') return '#FFCC00' // Gold
-  if (props.type === 'cross') return '#FFFFFF' // Cross node white (unused if using lines)
-  if (props.type === 'waypoint') return '#FFFFFF' // Waypoint white
+  // City Logic
+  if (props.type.startsWith('city-') || props.type === 'city') {
+      if (props.status === 'owned') return '#00B4D8' // Blue for occupied
+      if (props.status === 'idle') return '#666666' // Grey for unselected
+      return '#FFFFFF' // White for active/selected
+  }
 
-  // Active crisis default
+  if (props.type === 'base') return '#FFFFFF' 
+  
+  if (props.status === 'secured') return '#32D74B' 
+  if (props.status === 'stabilized') return '#FFA500' // Orange for stabilized (in transit)
+  if (props.status === 'idle') return '#666666' // Grey for idle
+  if (props.status === 'resolving') return '#FFA500' // Unify resolving to Orange (same as stabilized)
+  if (props.status === 'warning') return '#FFCC00' 
+  if (props.type === 'cross') return '#FFFFFF' 
+  if (props.type === 'waypoint') return '#FFFFFF' 
+
+  if (props.dangerLevel > 70) return '#FF0000' // Critical Red
   if (props.type === 'typhoon' || props.type === 'tsunami') return '#FF3B30'
   
-  if (props.type.startsWith('city-')) return '#FFFFFF'
-
-  return '#1a1a1a' // Dark black for active
+  return '#1a1a1a' 
 })
 
 const strokeColor = computed(() => {
@@ -261,7 +260,8 @@ const markerStyle = computed((): Record<string, string | number> => {
     top: `${positionPixels.value.y}px`,
     transform: 'translate(-50%, -50%)', // Center the marker
     cursor: 'pointer',
-    zIndex: props.type === 'base' ? 100 : 50
+    zIndex: props.type === 'base' ? 100 : 50,
+    animation: props.dangerLevel > 70 ? 'critical-pulse 1s infinite' : (props.type.startsWith('city') ? (props.status === 'active' ? 'active-pulse 2s infinite' : 'subtle-pulse 3s infinite') : 'none')
   }
 })
 
@@ -353,6 +353,22 @@ function handleMouseEnter() {
 function handleMouseLeave() {
     emit('hover-end')
 }
+
+// Injected store usage directly or emit to parent?
+// The component is decoupled, but for tight interaction, injecting store or emitting is fine.
+// Since `handleClick` emits `click`, let's handle it in parent `GameNodes.vue`?
+// Wait, `GameNodes.vue` does not seem to exist in the viewed files list?
+// Ah, let's check `GameMap.vue`. It likely renders `HtmlMarker`.
+// But I can import store here too for direct action if easiest.
+// Or emit a special event 'node-click' and handle in GameMap.
+
+function handleClick() {
+    // If we are in "Insertion Mode" (a route is selected), clicking a node should try to insert it.
+    // However, `HtmlMarker` doesn't know about `selectedRouteId`.
+    // We can emit 'click' and let the parent handle it.
+    // The previous implementation emits `click`.
+    emit('click', props.nodeId)
+}
 </script>
 
 <style scoped>
@@ -369,7 +385,7 @@ function handleMouseLeave() {
 
 .marker-label {
     position: absolute;
-    top: -25px;
+    top: -28px;
     left: 50%;
     transform: translateX(-50%);
     color: white;
@@ -378,5 +394,52 @@ function handleMouseLeave() {
     white-space: nowrap;
     text-shadow: 0 0 4px rgba(0,0,0,0.8), 0 0 2px rgba(0,0,0,0.8);
     pointer-events: none;
+}
+.marker-label.is-selected {
+    color: #00b4d8;
+    font-size: 16px;
+    text-shadow: 0 0 12px rgba(0, 180, 216, 0.8), 0 0 4px rgba(0,0,0,1);
+}
+
+@keyframes active-pulse {
+    0% {
+        filter: drop-shadow(0 0 5px rgba(0, 180, 216, 0.4));
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        filter: drop-shadow(0 0 20px rgba(0, 180, 216, 0.8));
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    100% {
+        filter: drop-shadow(0 0 5px rgba(0, 180, 216, 0.4));
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes critical-pulse {
+    0% {
+        filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.6));
+        transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+        filter: drop-shadow(0 0 25px rgba(255, 0, 0, 1));
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+    100% {
+        filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.6));
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes subtle-pulse {
+    0% {
+        filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.2));
+    }
+    50% {
+        filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
+    }
+    100% {
+        filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.2));
+    }
 }
 </style>

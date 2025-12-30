@@ -16,10 +16,6 @@
             />
           </div>
 
-          <!-- Leader Line -->
-          <svg class="leader-line-svg" v-if="leaderLinePath">
-            <path :d="leaderLinePath" fill="none" stroke="white" stroke-width="2" />
-          </svg>
         </div>
 
         <!-- Back Link -->
@@ -32,7 +28,7 @@
       <GameMap />
     </ClientOnly>
     <GameHUD v-if="gameStore.gameStarted" />
-    <TimeAxis v-if="gameStore.gameStarted" class="time-axis" />
+
     <LinePalette v-if="gameStore.gameStarted" />
     <CrisisLegend v-if="gameStore.gameStarted" />
     <GameOverOverlay v-if="gameStore.isGameOver" />
@@ -41,24 +37,25 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
-import GameOverOverlay from '~/components/UI/GameOverOverlay.vue'
-import TimeAxis from '~/components/UI/TimeAxis.vue'
-import CityInfoPanel from '~/components/UI/CityInfoPanel.vue'
-
 import { useGameStore } from '~/stores/game'
 import type { Territory } from '~/types'
+import GameOverOverlay from '~/components/UI/GameOverOverlay.vue'
+import GameHUD from '~/components/UI/GameHUD.vue'
+import CityInfoPanel from '~/components/UI/CityInfoPanel.vue'
+import LinePalette from '~/components/UI/LinePalette.vue'
+import CrisisLegend from '~/components/UI/CrisisLegend.vue'
 
 const gameStore = useGameStore()
 const panelRef = ref<any>(null)
 const carouselRef = ref<any>(null)
 
-const selectedCity = computed(() => {
-  return gameStore.territories.find((t: Territory) => t.id === gameStore.selectedTerritoryId) || null
+// Busan base coords logic (simplified for now)
+const leaderLinePath = computed(() => {
+    return null
 })
 
-const leaderLinePath = computed(() => {
-    // Implement leader line path logic here later if needed
-    return null
+const selectedCity = computed(() => {
+  return gameStore.territories.find((t: Territory) => t.id === gameStore.selectedTerritoryId)
 })
 
 // Busan is the base, so it shouldn't be selectable as a destination
@@ -90,7 +87,9 @@ function handlePlay() {
 }
 
 // Auto-select first selectable city if none selected
-onMounted(() => {
+onMounted(async () => {
+  await gameStore.fetchBestScores()
+  
   if (!gameStore.selectedTerritoryId && selectableCities.value.length > 0) {
     gameStore.selectTerritory(selectableCities.value[0].id)
   }
@@ -114,13 +113,7 @@ useHead({
   background: #0d1b2a;
 }
 
-.time-axis {
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-}
+
 
 /* City Selection Overlay */
 .city-selection-overlay {
@@ -143,7 +136,7 @@ useHead({
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(13, 27, 42, 0.4);
   backdrop-filter: grayscale(100%);
   pointer-events: none;
   z-index: -1;
@@ -181,8 +174,22 @@ useHead({
   left: 40px;
   color: #fff;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
   pointer-events: auto;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 12px 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.back-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #00b4d8;
+  color: #00b4d8;
 }
 
 /* Transition */

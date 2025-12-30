@@ -1,9 +1,13 @@
 <template>
-  <div v-if="gameStore.isGameOver" class="game-over-overlay">
+  <div v-if="gameStore.isGameOver && !gameStore.isStageClear" class="game-over-overlay">
     <div class="content">
       <h1 class="title">MISSION FAILED</h1>
       <p class="subtitle">The crisis has overwhelmed the region.</p>
       
+      <p v-if="gameOverLocation" class="failure-reason">
+          Critical Failure at: <span class="location">{{ gameOverLocation }}</span>
+      </p>
+
       <div class="stats">
         <div class="stat-item">
             <span class="label">Time Survived</span>
@@ -24,8 +28,20 @@
 
 <script setup lang="ts">
 import { useGameStore } from '~/stores/game'
+import { computed } from 'vue'
 
 const gameStore = useGameStore()
+
+const gameOverLocation = computed(() => {
+    if (!gameStore.gameOverNodeId) return null
+    const node = gameStore.crisisNodes.find(n => n.id === gameStore.gameOverNodeId)
+    if (node) return node.description || `Sector ${node.id.slice(-4)}`
+    
+    const territory = gameStore.territories.find(t => t.id === gameStore.gameOverNodeId)
+    if (territory) return territory.name
+    
+    return null
+})
 
 function formatTime(seconds: number) {
     const m = Math.floor(seconds / 60)
@@ -46,14 +62,14 @@ function handleRetry() {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(13, 27, 42, 0.95); /* Deep dark blue/black */
+  background: rgba(13, 27, 42, 0.6); /* Reduced opacity from 0.95 to 0.6 */
   z-index: 3000;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-family: 'Inter', sans-serif;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(4px); /* Reduced blur */
 }
 
 .content {
@@ -74,7 +90,22 @@ function handleRetry() {
   font-size: 1.2rem;
   opacity: 0.7;
   margin-top: 10px;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
+}
+
+.failure-reason {
+    font-size: 1.1rem;
+    color: #FF3B30;
+    margin-bottom: 40px;
+    background: rgba(255, 59, 48, 0.1);
+    padding: 10px 20px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.location {
+    font-weight: 700;
+    text-decoration: underline;
 }
 
 .stats {

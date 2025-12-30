@@ -1,10 +1,63 @@
 <template>
   <div v-if="gameStore.gameStarted" class="game-hud">
-    <!-- Top Bar -->
-    <div class="top-bar">
+    <!-- Critical Warning Overlay -->
+    <div v-if="isCritical" class="critical-overlay"></div>
+
+    <!-- Top Left Panel: Status, Week, Score, Controls -->
+    <div class="top-panel">
+      <!-- Status Indicator -->
       <div class="status-indicator">
-        <span class="dot"></span>
-        SYSTEM ONLINE
+        <span class="dot" :class="{ 'paused': gameStore.gameSpeed === 0 }"></span>
+        {{ gameStore.gameSpeed === 0 ? 'SYSTEM PAUSED' : 'SYSTEM ONLINE' }}
+      </div>
+      
+      <!-- Stats Container -->
+      <div class="stats-container">
+          <!-- Week Display with Progress -->
+          <div class="stat-group">
+            <div class="stat-header">
+                <span class="stat-label">DATE</span>
+                <span class="stat-value">{{ gameStore.currentWeek }}주차</span>
+            </div>
+            <!-- Weekly Progress Bar (Day Pips) -->
+            <div class="day-pips">
+               <div 
+                 v-for="day in 7" 
+                 :key="day" 
+                 class="pip"
+                 :class="{ 
+                   'filled': (day - 1) < Math.floor((gameStore.timeElapsed % 60) / (60/7)),
+                   'current': (day - 1) === Math.floor((gameStore.timeElapsed % 60) / (60/7))
+                 }"
+               ></div>
+            </div>
+          </div>
+
+          <!-- Score -->
+          <div class="stat-group">
+              <span class="stat-label">RES. CRISIS</span>
+              <span class="stat-value score">{{ gameStore.score }}</span>
+          </div>
+      </div>
+
+      <!-- Speed Controls -->
+      <div class="speed-controls">
+        <button class="control-btn" :class="{ active: gameStore.gameSpeed === 0 }" @click="gameStore.setGameSpeed(0)">⏸</button>
+        <button class="control-btn" :class="{ active: gameStore.gameSpeed === 1 }" @click="gameStore.setGameSpeed(1)">▶</button>
+        <button class="control-btn" :class="{ active: gameStore.gameSpeed === 2 }" @click="gameStore.setGameSpeed(2)">⏩</button>
+      </div>
+
+      <!-- Ship Deployment -->
+      <div class="ship-deploy-section">
+        <button 
+          class="ship-btn" 
+          :class="{ active: gameStore.shipDeployMode, disabled: gameStore.availableShips <= 0 }"
+          @click="gameStore.toggleShipDeployMode()"
+        >
+          <span class="ship-icon">🚢</span>
+          <span class="ship-count">{{ gameStore.availableShips }}/{{ gameStore.maxShips }}</span>
+        </button>
+        <span v-if="gameStore.shipDeployMode" class="deploy-hint">노선을 클릭하세요</span>
       </div>
     </div>
 
@@ -22,7 +75,6 @@
         </div>
         
         <div class="panel-actions">
-           <!-- Logic for actions -->
            <template v-if="!selectedTerritory.isOwned">
              <button 
                 v-if="canConnect" 
@@ -51,20 +103,23 @@ import { computed } from 'vue'
 
 const gameStore = useGameStore()
 
+const isCritical = computed(() => {
+    return gameStore.crisisNodes.some(n => n.dangerLevel > 90)
+})
+
 const selectedTerritory = computed(() => {
     if (!gameStore.selectedTerritoryId) return null
     return gameStore.territories.find(t => t.id === gameStore.selectedTerritoryId)
 })
 
 const canConnect = computed(() => {
-    // For MVP, just always allow if we have a selection and it's not home base (already checked via isOwned)
-    // Real logic would check adjacency
     return true
 })
 
 function attemptConnection() {
     if (gameStore.selectedTerritoryId) {
-        gameStore.enterCrisisMode(gameStore.selectedTerritoryId)
+        // Placeholder for connection logic if needed
+        console.log('Connect requested for:', gameStore.selectedTerritoryId)
     }
 }
 </script>
@@ -83,46 +138,211 @@ function attemptConnection() {
   justify-content: space-between;
 }
 
-.top-bar {
-  width: 100%;
-  height: 60px;
+.top-panel {
+  position: absolute;
+  top: 24px;
+  left: 24px;
   display: flex;
-  align-items: center;
-  padding: 0 40px;
+  flex-direction: column;
+  gap: 16px;
   pointer-events: auto;
+  background: rgba(13, 27, 42, 0.85); /* Dark semi-transparent bg */
+  backdrop-filter: blur(12px);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  min-width: 200px;
 }
 
 .status-indicator {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-family: 'Inter', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.8);
-    background: rgba(13, 27, 42, 0.6);
-    padding: 8px 16px;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
     letter-spacing: 1px;
+    margin-bottom: 4px;
 }
 
 .dot {
     width: 6px;
     height: 6px;
-    background: #00ff88; /* Green for online */
+    background: #00ff88;
     border-radius: 50%;
     box-shadow: 0 0 8px #00ff88;
+    transition: all 0.3s;
 }
 
+.dot.paused {
+    background: #fbbf24;
+    box-shadow: 0 0 8px #fbbf24;
+}
+
+.stats-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.stat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #8E8E93;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+}
+
+.stat-value.score {
+    color: #fbbf24; /* Amber for score */
+}
+
+/* Day Pips */
+.day-pips {
+    display: flex;
+    gap: 4px;
+}
+
+.pip {
+    height: 4px;
+    flex: 1;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.pip.filled {
+    background: #00b4d8;
+}
+
+.pip.current {
+    background: #fff;
+    box-shadow: 0 0 5px rgba(255,255,255,0.8);
+}
+
+/* Speed Controls */
+.speed-controls {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.control-btn {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    padding: 8px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.control-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.control-btn.active {
+    background: rgba(0, 180, 216, 0.2);
+    border-color: #00b4d8;
+    color: #00b4d8;
+}
+
+/* Ship Deployment */
+.ship-deploy-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ship-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+
+.ship-btn:hover:not(.disabled) {
+    background: rgba(0, 180, 216, 0.15);
+    border-color: #00b4d8;
+}
+
+.ship-btn.active {
+    background: rgba(0, 180, 216, 0.3);
+    border-color: #00b4d8;
+    box-shadow: 0 0 12px rgba(0, 180, 216, 0.4);
+}
+
+.ship-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.ship-icon {
+    font-size: 18px;
+}
+
+.ship-count {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.deploy-hint {
+    font-size: 11px;
+    color: #00b4d8;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Info Panel (Bottom) */
 .info-panel {
-  margin: 30px;
-  margin-bottom: 50px;
+  position: absolute;
+  bottom: 30px;
+  right: 30px; /* Move to Bottom Right */
+  /* Remove margins that might conflict */
+  margin: 0;
   width: 380px;
   background: rgba(13, 27, 42, 0.9);
   backdrop-filter: blur(20px);
-  border-left: 3px solid #00b4d8; /* Minimalist accent */
+  border-left: 3px solid #00b4d8; 
   border-radius: 0 4px 4px 0;
   padding: 30px;
   pointer-events: auto;
@@ -205,7 +425,24 @@ function attemptConnection() {
   transform: none;
 }
 
-/* Transitions */
+/* Critical Overlay */
+.critical-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle, transparent 60%, rgba(255, 0, 0, 0.4) 100%);
+    pointer-events: none;
+    z-index: 900;
+    animation: flash-red 1s infinite;
+}
+
+@keyframes flash-red {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
 .slide-up-enter-active,
 .slide-up-leave-active {
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);

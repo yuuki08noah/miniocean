@@ -1,4 +1,3 @@
-```
 <template>
   <div>
     <!-- Selection Mode: Show All Cities via HTML Markers -->
@@ -8,8 +7,8 @@
             :key="city.id"
             :nodeId="city.id"
             :position="city.coordinates"
-            :type="getCityMarkerType(city.id)"
-            :status="gameStore.selectedTerritoryId === city.id ? 'active' : 'secured'"
+            :type="'city'"
+            :status="gameStore.selectedTerritoryId === city.id ? 'active' : (city.isOwned ? 'owned' : 'idle')"
             :label="city.name"
             :showLabelAlways="true"
             @click="gameStore.selectTerritory(city.id)"
@@ -30,6 +29,7 @@
             @drag-start="handleDragStart"
             @hover="handleHover"
             @hover-end="() => handleHover(null)"
+            @click="handleNodeClick(gameStore.homeBase.id)"
         />
 
         <!-- Destination City Marker -->
@@ -44,6 +44,7 @@
             @drag-start="handleDragStart"
             @hover="handleHover"
             @hover-end="() => handleHover(null)"
+            @click="handleNodeClick(gameStore.destinationCity.id)"
         />
 
         <!-- Crisis Nodes Markers -->
@@ -70,6 +71,7 @@
                 @drag-start="handleDragStart"
                 @hover="handleHover"
                 @hover-end="() => handleHover(null)"
+                @click="handleNodeClick(node.id)"
             />
         </template>
     </template>
@@ -103,38 +105,38 @@ onUnmounted(() => {
 
 // --- Drag Logic using Store ---
 function handleDragStart(id: string) {
+    // If a route is selected, we are likely trying to insert a node, so don't start dragging
+    if (gameStore.selectedRouteId) {
+        console.log('Drag blocked due to route selection')
+        return
+    }
+
     // Note: event.stopPropagation() is already handled in HtmlMarker
     gameStore.startDrag(id)
+}
+
+function handleNodeClick(id: string) {
+    console.log('Node Clicked:', id, 'Route Selected:', gameStore.selectedRouteId)
+    if (gameStore.selectedRouteId) {
+        gameStore.insertNodeIntoRoute(gameStore.selectedRouteId, id)
+    } else {
+        // Default behavior (e.g. select territory if it's a city)
+        // But HtmlMarker emits click for all types.
+        if (gameStore.gameStarted) {
+            console.log('No route selected for insertion')
+        }
+    }
 }
 
 function handleHover(id: string | null) {
     // Set hover target for snapping (only visual)
     gameStore.setHoverTarget(id)
-}
-
-// --- Selection Mode Icons (Standard Google Maps) ---
-function getSelectionIcon(city: Territory) {
-    if (typeof google === 'undefined' || !googleReady.value) return undefined
     
-    const isSelected = gameStore.selectedTerritoryId === city.id
-
-    return {
-        path: google.maps.SymbolPath.CIRCLE,
-        scale: isSelected ? 12 : 8,
-        fillColor: isSelected ? '#00b4d8' : '#ffffff',
-        fillOpacity: 1,
-        strokeColor: '#00b4d8',
-        strokeWeight: 2,
-    }
-}
-
-function getSelectionLabel(city: Territory) {
-   return {
-        text: city.name,
-        color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontSize: '14px',
-        className: 'map-label'
+    // Virtual Interaction Feedback
+    if (id && gameStore.selectedRouteId) {
+        document.body.style.cursor = 'alias' // Show "link" cursor
+    } else {
+        document.body.style.cursor = 'default'
     }
 }
 
@@ -142,22 +144,9 @@ function getSelectionLabel(city: Territory) {
 function getDangerLabel(node: CrisisNode) {
     if (node.category === 'processing') return ''
     if (node.status === 'secured') return '✓'
-    return node.dangerLevel > 0 ? `${Math.floor(node.dangerLevel)}` : '!'
-}
-
-function getCityMarkerType(cityId: string) {
-    // Map specific cities to types based on the user's image
-    if (cityId === gameStore.selectedTerritoryId) return 'city-shield'
-    if (cityId === 'ulsan') return 'city-pentagon'
-    if (cityId === 'busan') return 'city-shield'
-    if (cityId === 'jeju') return 'city-boat' // Using boat for some variety
-    if (cityId === 'incheon') return 'city-square'
-    
-    // Default variations
-    const hash = cityId.length % 3
-    if (hash === 0) return 'city-pentagon'
-    if (hash === 1) return 'city-square'
-    return 'city-boat'
+    // Unify to '!' for stabilized or resolving states, or if danger is 0 but not secured
+    if (node.status === 'stabilized' || node.status === 'resolving' || node.dangerLevel <= 0) return '!'
+    return `${Math.floor(node.dangerLevel)}`
 }
 </script>
 

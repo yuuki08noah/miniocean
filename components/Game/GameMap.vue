@@ -115,6 +115,19 @@ function getDisasterPathOptions(node: any) {
 }
 
 
+// Watch for game over to zoom in
+watch(() => gameStore.isGameOver, async (isOver) => {
+    if (isOver && gameStore.gameOverNodeId && mapRef.value) {
+        const map = await mapRef.value.$mapPromise
+        if (map) {
+            const targetCoords = gameStore.getCoordinates(gameStore.gameOverNodeId)
+            map.panTo(targetCoords)
+            map.setZoom(14) // Zoom in to show the failure point
+            map.setOptions({ draggable: false, scrollwheel: false }) // Lock map
+        }
+    }
+})
+
 // Watch for city selection to move to location
 watch(() => gameStore.currentCity, async (newCity) => {
     if (newCity && mapRef.value) {

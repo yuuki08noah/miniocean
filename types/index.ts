@@ -41,7 +41,16 @@ export interface Ship {
     currentDurability: number
     position: Coordinates
     assignedRoute: string | null
+    heading?: 'forward' | 'backward'
     status: 'idle' | 'moving' | 'combat' | 'repairing' | 'returning' | 'idle_base'
+    // Legacy route: when route is modified mid-journey, ship continues on this temp route
+    legacyRoute?: {
+        id: string
+        from: string
+        to: string
+        lineId: string
+        path: Coordinates[]  // Stored path for rendering
+    } | null
 }
 
 export type CrisisCategory = 'controllable' | 'uncontrollable' | 'processing'

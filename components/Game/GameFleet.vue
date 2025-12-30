@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+/* global google */
 import { useGameStore } from '~/stores/game'
 import { reactive, onMounted, onUnmounted } from 'vue'
 import type { Ship, Route, Coordinates } from '~/types'
@@ -18,6 +19,7 @@ import type { Ship, Route, Coordinates } from '~/types'
 const gameStore = useGameStore()
 const shipRenderPositions = reactive<Record<string, Coordinates>>({})
 const shipProgress = reactive<Record<string, { progress: number }>>({})
+const shipLastRoute = reactive<Record<string, string | null>>({})
 
 // Animation Loop
 let animationFrameId: number
@@ -28,22 +30,37 @@ const animate = (currentTime: number) => {
     lastTime = currentTime
 
     gameStore.fleet.forEach((ship: Ship) => {
-        if (ship.status === 'moving' && ship.assignedRoute) {
-            const route = gameStore.routes.find((r: Route) => r.id === ship.assignedRoute)
-            if (route) {
-                updateShipPosition(ship, route, deltaTime)
+        const route = gameStore.routes.find((r: Route) => r.id === ship.assignedRoute)
+        
+        // Handle Route Change / Initialization
+        if (ship.assignedRoute && shipLastRoute[ship.id] !== ship.assignedRoute) {
+            shipLastRoute[ship.id] = ship.assignedRoute
+            // Reset progress based on heading
+            const isForward = ship.heading !== 'backward'
+            shipProgress[ship.id] = { progress: isForward ? 0 : 1 }
+        }
+
+        if (!route) return
+
+        if (ship.status === 'moving') {
+            updateShipPosition(ship, route, deltaTime, ship.heading !== 'backward')
+        } else if (ship.status === 'returning') {
+            updateShipPosition(ship, route, deltaTime, false)
+        } else if (ship.status === 'idle') {
+            // Keep ship at destination (based on heading)
+            const targetId = ship.heading === 'backward' ? route.from : route.to
+            const toCoords = getNodeCoordinates(targetId)
+            if (toCoords) shipRenderPositions[ship.id] = toCoords
+            
+            // Ensure progress is clamped at end
+            if (shipProgress[ship.id]) {
+                shipProgress[ship.id].progress = ship.heading === 'backward' ? 0 : 1
             }
-        } else if (ship.status === 'idle' && ship.assignedRoute) {
-            // Keep ship at destination when idle
-            const route = gameStore.routes.find((r: Route) => r.id === ship.assignedRoute)
-            if (route) {
-                const toCoords = getNodeCoordinates(route.to)
-                if (toCoords) {
-                    shipRenderPositions[ship.id] = toCoords
-                }
-            }
-            // Ensure visual state is finished
-            if(shipProgress[ship.id]) shipProgress[ship.id].progress = 1
+        } else if (ship.status === 'idle_base') {
+            // Keep ship at base
+            const fromCoords = getNodeCoordinates(route.from)
+            if (fromCoords) shipRenderPositions[ship.id] = fromCoords
+            if (shipProgress[ship.id]) shipProgress[ship.id].progress = 0
         }
     })
     animationFrameId = requestAnimationFrame(animate)
@@ -64,24 +81,20 @@ function getNodeCoordinates(nodeId: string): Coordinates | null {
     return null
 }
 
-function updateShipPosition(ship: Ship, route: Route, deltaTime: number) {
+function updateShipPosition(ship: Ship, route: Route, deltaTime: number, forward: boolean) {
     if (!shipProgress[ship.id]) {
-        shipProgress[ship.id] = { progress: 0 }
+        shipProgress[ship.id] = { progress: forward ? 0 : 1 }
     }
 
     const state = shipProgress[ship.id]
     
-    // Calculate progress rate based on speed and distance to match logical travel time
-    // Time (s) = Distance / Speed
-    // Rate = 1 / Time = Speed / Distance
-    const distance = route.distance > 0 ? route.distance : 100 // Fallback distance
+    const distance = route.distance > 0 ? route.distance : 100
     const rate = ship.speed / distance
 
-    state.progress += rate * deltaTime
-
-    // Clamp at 1 (destination)
-    if (state.progress > 1) {
-        state.progress = 1
+    if (forward) {
+        state.progress = Math.min(state.progress + rate * deltaTime, 1)
+    } else {
+        state.progress = Math.max(state.progress - rate * deltaTime, 0)
     }
 
     // Get coordinates
